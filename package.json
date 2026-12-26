@@ -1,0 +1,23 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "build": "npm run build -w client && npm run build -w server",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:contract": "node tests/contract.mjs",
+    "test:load": "node tests/load.mjs",
+    "start": "npm run start -w server",
+    "test:advanced": "node tests/advanced.mjs",
+    "test:quota": "node tests/quota-integration.mjs",
+    "test:ai-worker": "node tests/ai-worker-integration.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
