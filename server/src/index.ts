@@ -1,6 +1,7 @@
-import express from "express";
+import express, { type RequestHandler } from "express";
+import { createRequire } from "node:module";
+import type { HelmetOptions } from "helmet";
 import cors from "cors";
-import helmet from "helmet";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { MongoClient, ObjectId, type ClientSession } from "mongodb";
@@ -171,9 +172,23 @@ const token = (u: any) =>
     algorithm: "HS256",
   });
 const app = express();
-if (env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+
+if (env.TRUST_PROXY === "1") {
+  app.set("trust proxy", 1);
+}
+
+const require = createRequire(import.meta.url);
+
+const helmet = require("helmet") as (
+  options?: HelmetOptions
+) => RequestHandler;
+
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(",") : false }));
+
+app.use(cors({
+  origin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(",") : false
+}));
+
 app.use(express.json({ limit: "16kb" }));
 async function auth(req: any, _res: any, next: any) {
   try {
