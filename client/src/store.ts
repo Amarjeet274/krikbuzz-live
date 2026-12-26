@@ -181,10 +181,15 @@ export function connect() {
         /* storage unavailable */
       }
       void refresh().catch(() => {});
-      const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      socket = new WebSocket(
-        `${proto}//${location.host}/ws?matchId=demo&since=${useMatch.getState().seq}`,
-      );
+      // Vercel forwards HTTP API calls only. Connect to Render for live events.
+      const ws = new URL("/ws", location.origin);
+      if (location.hostname.endsWith(".vercel.app")) {
+        ws.host = "krikbuzz-live-u1vo.onrender.com";
+      }
+      ws.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      ws.searchParams.set("matchId", "demo");
+      ws.searchParams.set("since", String(useMatch.getState().seq));
+      socket = new WebSocket(ws.href);
       socket.onmessage = (e) => {
         try {
           const m = JSON.parse(e.data);
